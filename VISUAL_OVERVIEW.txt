@@ -1,0 +1,416 @@
+"""
+ZRAOS BACKEND - VISUAL PROJECT OVERVIEW
+
+ASCII art representation of the complete system structure.
+"""
+
+# ==============================================================================
+# COMPLETE PROJECT STRUCTURE
+# ==============================================================================
+
+PROJECT_TREE = """
+Backend/
+│
+├── 📄 DOCUMENTATION (6 files - START HERE)
+│   ├── README.md                    ← Complete guide
+│   ├── QUICKSTART.md                ← 5-minute setup
+│   ├── STRUCTURE.md                 ← Architecture reference
+│   ├── DATA_FLOWS.md                ← Visual examples
+│   ├── IMPLEMENTATION_SUMMARY.md    ← What was created
+│   └── INDEX.md                     ← This project guide
+│
+├── 🚀 APPLICATION ENTRY POINTS
+│   ├── app.py                       ← FastAPI app (python app.py)
+│   └── wsgi.py                      ← Production (gunicorn)
+│
+├── ⚙️ CONFIGURATION
+│   ├── config.py                    ← Settings from .env
+│   ├── requirements.txt             ← Dependencies
+│   └── .env.example                 ← Template
+│
+├── 🔷 CORE DOMAIN (core/)
+│   ├── __init__.py
+│   ├── models.py                    ← 14 domain classes
+│   │   ├── Zone
+│   │   ├── Machine, MachineStateEvent
+│   │   ├── HumanResource, HumanShift, HumanStateEvent
+│   │   ├── Occupant, OccupancyEvent
+│   │   ├── Appointment, ClinicalSchedule
+│   │   ├── ZoneReadinessSnapshot
+│   │   ├── AIPrediction
+│   │   ├── ActionRecommendation, ActionApproval, ActionExecutionLog
+│   │   └── [14 total]
+│   │
+│   └── enums.py                     ← 9 state enumerations
+│       ├── OccupancyEventType
+│       ├── MachineState
+│       ├── HumanAvailabilityState
+│       ├── ZoneReadinessLevel
+│       ├── RiskLevel
+│       ├── ActionType
+│       ├── ActionApprovalStatus
+│       ├── ActionExecutionStatus
+│       └── PredictionConfidenceLevel
+│
+├── 💾 DATABASE LAYER (database/)
+│   ├── __init__.py
+│   └── repository.py                ← 8 repositories, 60+ methods
+│       ├── ZoneRepository (3 methods)
+│       ├── OccupancyRepository (6 methods)
+│       ├── MachineRepository (7 methods)
+│       ├── HumanRepository (8 methods)
+│       ├── AppointmentRepository (4 methods)
+│       ├── SnapshotRepository (3 methods)
+│       ├── PredictionRepository (3 methods)
+│       ├── ActionRepository (5 methods)
+│       └── RepositoryFactory (8 static methods)
+│
+├── 🧠 SERVICE LAYER (services/)
+│   ├── __init__.py
+│   │
+│   ├── 🔴 occupancy_service.py      ← Module A (5 methods)
+│   │   └── OccupancyService
+│   │
+│   ├── 🟢 machine_service.py        ← Module B (6 methods)
+│   │   └── MachineService
+│   │
+│   ├── 🟡 human_service.py          ← Module C (6 methods)
+│   │   └── HumanService
+│   │
+│   ├── 🔵 planning_service.py       ← Module D (4 methods)
+│   │   └── PlanningService
+│   │
+│   ├── ⚪ snapshot_service.py       ← Module E (4 methods)
+│   │   └── SnapshotService
+│   │
+│   ├── 🤖 ai_prediction_service.py  ← Module F (4 methods)
+│   │   └── AIPredictionService
+│   │
+│   ├── 📋 recommendation_service.py ← Module G (2 methods)
+│   │   └── RecommendationService
+│   │
+│   ├── ✅ approval_service.py       ← Module H (5 methods)
+│   │   └── ApprovalService
+│   │
+│   └── 📝 execution_service.py      ← Module I (3 methods)
+│       └── ExecutionService
+│
+├── 🌐 API LAYER (api/)
+│   ├── __init__.py
+│   │
+│   ├── schemas.py                   ← 7+ Pydantic schemas
+│   │   ├── OccupancyEventRequest
+│   │   ├── MachineStateEventRequest
+│   │   ├── HumanStateEventRequest
+│   │   ├── AppointmentRequest
+│   │   ├── ApprovalRequest
+│   │   ├── ZoneReadinessResponse
+│   │   └── [more...]
+│   │
+│   └── routes.py                    ← 16+ REST endpoints
+│       ├── POST /occupancy-events
+│       ├── POST /machine-events
+│       ├── POST /human-state-events
+│       ├── POST /appointments
+│       ├── POST /zones/{zone_id}/snapshot
+│       ├── GET /zones/{zone_id}/readiness
+│       ├── POST /zones/{zone_id}/predict
+│       ├── POST /zones/{zone_id}/recommendations
+│       ├── POST /actions/approve
+│       ├── POST /actions/execute
+│       ├── GET /zones/{zone_id}/execution-history
+│       └── [more...]
+│
+├── 🛠️ UTILITIES (utils/)
+│   ├── __init__.py
+│   └── logger.py                    ← Logging setup
+│
+└── 🗄️ DATABASE (PostgreSQL)
+    └── ERD Schema
+        ├── zones
+        ├── machines
+        ├── machine_state_events
+        ├── human_resources
+        ├── human_shifts
+        ├── human_state_events
+        ├── occupants
+        ├── occupancy_events
+        ├── appointments
+        ├── clinical_schedules
+        ├── zone_readiness_snapshots
+        ├── ai_predictions
+        ├── action_recommendations
+        ├── action_approvals
+        └── action_execution_log
+"""
+
+# ==============================================================================
+# LAYER ARCHITECTURE DIAGRAM
+# ==============================================================================
+
+ARCHITECTURE = """
+┌────────────────────────────────────────────────────────────────────┐
+│                         FASTAPI APPLICATION                        │
+│                          (app.py - main)                           │
+│                                                                    │
+│  ├─ CORS Middleware                                               │
+│  ├─ Lifespan Management (startup/shutdown)                        │
+│  └─ Route Registration                                            │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │
+┌─────────────────────────▼────────────────────────────────────────┐
+│                     API ROUTES LAYER                              │
+│                     (api/routes.py)                               │
+│                                                                  │
+│  ├─ Request Validation (Pydantic schemas)                       │
+│  ├─ Route Dispatch                                              │
+│  ├─ Service Invocation                                          │
+│  └─ Response Formatting                                         │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │
+┌─────────────────────────▼────────────────────────────────────────┐
+│                   SERVICE LAYER (Modules A-I)                    │
+│                    (services/*.py)                                │
+│                                                                  │
+│  Module A: OccupancyService      [5 methods]                   │
+│  Module B: MachineService         [6 methods]                   │
+│  Module C: HumanService           [6 methods]                   │
+│  Module D: PlanningService        [4 methods]                   │
+│  Module E: SnapshotService        [4 methods]                   │
+│  Module F: AIPredictionService    [4 methods]                   │
+│  Module G: RecommendationService  [2 methods]                   │
+│  Module H: ApprovalService        [5 methods]                   │
+│  Module I: ExecutionService       [3 methods]                   │
+│                                                                  │
+│  └─ Business Logic & Computations                              │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │
+┌─────────────────────────▼────────────────────────────────────────┐
+│               DATA ACCESS LAYER                                   │
+│               (database/repository.py)                            │
+│                                                                  │
+│  ├─ ZoneRepository               [3 methods]                    │
+│  ├─ OccupancyRepository          [6 methods]                    │
+│  ├─ MachineRepository            [7 methods]                    │
+│  ├─ HumanRepository              [8 methods]                    │
+│  ├─ AppointmentRepository        [4 methods]                    │
+│  ├─ SnapshotRepository           [3 methods]                    │
+│  ├─ PredictionRepository         [3 methods]                    │
+│  ├─ ActionRepository             [5 methods]                    │
+│  └─ RepositoryFactory            [8 static methods]             │
+│                                                                  │
+│  └─ Data Access with # PLACEHOLDER SQL                         │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │
+┌─────────────────────────▼────────────────────────────────────────┐
+│                   DOMAIN MODEL LAYER                              │
+│                   (core/models.py + enums.py)                    │
+│                                                                  │
+│  ├─ Zone, Machine, HumanResource, Occupant                     │
+│  ├─ *Event classes (state change records)                      │
+│  ├─ Snapshots & Predictions                                    │
+│  ├─ Recommendations, Approvals, Execution Logs                │
+│  └─ All with type hints & immutability                         │
+│                                                                  │
+│  ├─ 9 State Enumerations (MachineState, RiskLevel, etc.)      │
+│  └─ Type-safe domain representation                           │
+└─────────────────────────┬────────────────────────────────────────┘
+                          │
+┌─────────────────────────▼────────────────────────────────────────┐
+│                    DATABASE LAYER                                 │
+│                  (PostgreSQL 12+)                                 │
+│                                                                  │
+│  ├─ Events Table (occupancy, machines, humans)                 │
+│  ├─ State Tables (zones, machines, staff)                      │
+│  ├─ Snapshot Table (immutable assessments)                     │
+│  ├─ Prediction Table (AI outputs)                              │
+│  ├─ Recommendation Table (suggested actions)                   │
+│  ├─ Approval Table (human authorizations)                      │
+│  ├─ Execution Log Table (action history)                       │
+│  └─ Schedule Tables (intent & planning)                        │
+│                                                                  │
+│  └─ Single Source of Truth - All data persisted                │
+└────────────────────────────────────────────────────────────────┘
+"""
+
+# ==============================================================================
+# DATA FLOW DIAGRAM (SIMPLIFIED)
+# ==============================================================================
+
+DATA_FLOW = """
+EVENTS (Physical World)
+  │
+  ├─ Occupancy Event (ENTRY/EXIT)
+  ├─ Machine State Event (READY/STANDBY/etc)
+  └─ Human State Event (ON_DUTY/OFF_DUTY/etc)
+  │
+  ▼
+API INGESTION (api/routes.py)
+  │
+  ├─ POST /occupancy-events
+  ├─ POST /machine-events
+  └─ POST /human-state-events
+  │
+  ▼
+SERVICE LAYER (services/*.py)
+  │
+  ├─ Module A: occupancy_svc.log_occupancy_event()
+  ├─ Module B: machine_svc.log_machine_state_event()
+  └─ Module C: human_svc.log_human_state_event()
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  ├─ OCCUPANCY_EVENTS
+  ├─ MACHINE_STATE_EVENTS
+  └─ HUMAN_STATE_EVENTS
+  │
+  ▼
+SNAPSHOT COMPUTATION (Module E)
+  │
+  POST /zones/{zone_id}/snapshot
+  │
+  ├─ occupancy_svc.compute_occupancy_score()    [reads from Module A]
+  ├─ machine_svc.compute_machine_score()        [reads from Module B]
+  └─ human_svc.compute_staff_score()            [reads from Module C]
+  │
+  ├─ Average scores
+  ├─ Apply rule engine (risk_level)
+  └─ Derive readiness_level
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  └─ ZONE_READINESS_SNAPSHOTS (immutable)
+  │
+  ▼
+AI PREDICTION (Module F)
+  │
+  POST /zones/{zone_id}/predict
+  │
+  ├─ prediction_svc.predict_zone_readiness()
+  ├─ Query latest snapshot
+  ├─ Query snapshot history
+  └─ Predict future state + confidence
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  └─ AI_PREDICTIONS
+  │
+  ▼
+RECOMMENDATION ENGINE (Module G)
+  │
+  POST /zones/{zone_id}/recommendations
+  │
+  ├─ recommendation_svc.generate_recommendations()
+  ├─ Check risk level thresholds
+  ├─ Check AI predictions
+  └─ Generate ACTION_RECOMMENDATIONS
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  └─ ACTION_RECOMMENDATIONS
+  │
+  ▼
+HUMAN APPROVAL GATE (Module H)
+  │
+  POST /actions/approve
+  │
+  ├─ approval_svc.approve_action()  [if requires_approval=true]
+  ├─ Validate human authorization
+  └─ Record approval + timestamp
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  └─ ACTION_APPROVALS (immutable)
+  │
+  ▼
+ACTION EXECUTION (Module I)
+  │
+  POST /actions/execute
+  │
+  ├─ execution_svc.execute_action()
+  ├─ Call external system (API/device)
+  └─ Record result
+  │
+  ▼
+REPOSITORY → DATABASE
+  │
+  └─ ACTION_EXECUTION_LOG (immutable audit trail)
+  │
+  ▼
+AUDIT & COMPLIANCE
+  │
+  GET /zones/{zone_id}/execution-history
+  │
+  └─ Complete forensic record available
+"""
+
+# ==============================================================================
+# MODULE INTERDEPENDENCIES
+# ==============================================================================
+
+MODULE_GRAPH = """
+                    PHYSICAL WORLD (Events)
+                            │
+              ┌─────────────┼─────────────┐
+              │             │             │
+              ▼             ▼             ▼
+            [A]           [B]           [C]
+         Occupancy      Machines      Humans
+            │             │             │
+            │ occupancy_   │ machine_   │ staff_
+            │   score      │   score    │  score
+            │             │             │
+            └─────────────┬─────────────┘
+                          │
+                          ▼
+                        [E]
+                    Snapshot Engine
+                  (immutable snapshot)
+                          │
+              ┌───────────┼───────────┐
+              │           │           │
+              ▼           ▼           ▼
+            [D]         [F]         (Audit)
+          Planning      AI
+          (Schedule)  Prediction
+              │         │
+              └────┬────┘
+                   │
+                   ▼
+                 [G]
+            Recommendations
+                   │
+          requires_approval?
+           /                 \\
+          YES                 NO
+          │                   │
+          ▼                   ▼
+        [H]               [I] Direct
+     Approval          Execution
+         │                   │
+         ├──────────┬────────┘
+         │          │
+         ▼          ▼
+        [I]
+    Execution
+    & Audit
+         │
+         ▼
+   Immutable Log
+"""
+
+if __name__ == "__main__":
+    print("ZRAOS BACKEND - VISUAL PROJECT OVERVIEW\n")
+    print("PROJECT STRUCTURE:")
+    print(PROJECT_TREE)
+    print("\n\nARCHITECTURE:")
+    print(ARCHITECTURE)
+    print("\n\nDATA FLOW:")
+    print(DATA_FLOW)
+    print("\n\nMODULE GRAPH:")
+    print(MODULE_GRAPH)
